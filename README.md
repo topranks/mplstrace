@@ -8,7 +8,7 @@ The key elements at play here are:
 
 * Underlay loopback is used to source ICMP packets on P routers
   * Even though these IPs are not part of the BLUE or RED VRF
-* ICMP Tunneling is used by P routers to forward TTL exceeded messages 
+* `mpls icmp ttl-exceeded tunneling` is enabled on P routers to forward TTL exceeded messages
   * In other words they are forwarded over the LSP they arrived on to the egress PE
   * The egress PE then forwards them back along the same path to the source
   * This is what leads to confusing RTT measurements on intermediate nodes across MPLS networks
@@ -23,6 +23,8 @@ ISIS is used with Segment Routing extensions to signal MPLS LSPs.  IBGP is confi
 
 ## Trace
 
+### BLUE VRF
+
 On "BLUE CE1" we learn all the VRF routes from PE1 over EBGP, specifically the link addressing and loopbacks of all the remote CEs:
 ```
 root@ce1:~# ip route show proto bgp 
@@ -34,15 +36,15 @@ root@ce1:~# ip route show proto bgp
 
 But we see the P router link IPs in a trace:
 ```
-root@ce1:~# traceroute -e -I -n -w 1 198.51.100.25 
+root@ce1:~# traceroute -e -I -n 198.51.100.25 
 traceroute to 198.51.100.25 (198.51.100.25), 30 hops max, 60 byte packets
- 1  198.51.100.20  0.445 ms  0.012 ms  0.007 ms
- 2  198.51.100.193 <MPLS:L=900003,E=0,S=0,T=1/L=100000,E=0,S=1,T=1>  5.684 ms  6.708 ms  6.865 ms
- 3  198.51.100.195 <MPLS:L=900003,E=0,S=0,T=1/L=100000,E=0,S=1,T=2>  4.379 ms  6.076 ms  6.135 ms
- 4  198.51.100.199 <MPLS:L=900003,E=0,S=0,T=1/L=100000,E=0,S=1,T=3>  7.152 ms  7.585 ms  8.041 ms
- 5  198.51.100.203 <MPLS:L=900003,E=0,S=0,T=1/L=100000,E=0,S=1,T=4>  9.538 ms  9.742 ms  10.313 ms
- 6  198.51.100.209 <MPLS:L=100000,E=0,S=1,T=1>  8.149 ms  8.925 ms  9.006 ms
- 7  198.51.100.25  10.236 ms  5.963 ms  5.190 ms
+ 1  198.51.100.20  0.077 ms  0.010 ms  0.013 ms
+ 2  198.51.100.193 <MPLS:L=900003,E=0,S=0,T=1/L=100001,E=0,S=1,T=1>  5.746 ms  7.179 ms  7.568 ms
+ 3  198.51.100.195 <MPLS:L=900003,E=0,S=0,T=1/L=100001,E=0,S=1,T=2>  5.186 ms  6.399 ms  6.722 ms
+ 4  198.51.100.199 <MPLS:L=900003,E=0,S=0,T=1/L=100001,E=0,S=1,T=3>  7.967 ms  9.049 ms  9.678 ms
+ 5  198.51.100.203 <MPLS:L=900003,E=0,S=0,T=1/L=100001,E=0,S=1,T=4>  9.714 ms  9.741 ms  10.368 ms
+ 6  198.51.100.209 <MPLS:L=100001,E=0,S=1,T=1>  10.388 ms  10.994 ms  11.097 ms
+ 7  198.51.100.25  10.347 ms  5.884 ms  6.097 ms
 ```
 
 Even if we try to route these loopback addresses to the PE we still cannot reach them:
@@ -60,6 +62,29 @@ From 198.51.100.20 icmp_seq=2 Destination Net Unreachable
 
 198.51.100.192/31 is actually configured on PE1, but it is in the global table not the VRF.  So when PE1 gets these pings on a VRF-bound interface it has no route to the destination, and returns unreachables.
 
+### RED VRF
+
+RED VRF is something similar, it only has the CE link and loopback routes, which we learn on the CEs over EBGP:
+```
+root@opencode:~# ip route show proto bgp 
+198.51.100.12/31 nhid 17 via 198.51.100.10 dev eth1 metric 20 
+198.51.100.14/31 nhid 17 via 198.51.100.10 dev eth1 metric 20 
+203.0.113.12 nhid 17 via 198.51.100.10 dev eth1 metric 20 
+203.0.113.13 nhid 17 via 198.51.100.10 dev eth1 metric 20 
+```
+Traceroute works similar, we can see that the same LSP is used for instance between PE1 and PE3, so same outer MPLS label.  Only difference on the core hops is the inner/service label, representing the other VRF:
+```
+root@opencode:~# traceroute -e -I -n 198.51.100.15
+traceroute to 198.51.100.15 (198.51.100.15), 30 hops max, 60 byte packets
+ 1  198.51.100.10  0.214 ms  0.010 ms  0.007 ms
+ 2  198.51.100.193 <MPLS:L=900003,E=0,S=0,T=1/L=100000,E=0,S=1,T=1>  5.208 ms  5.550 ms  6.270 ms
+ 3  198.51.100.195 <MPLS:L=900003,E=0,S=0,T=1/L=100000,E=0,S=1,T=2>  7.072 ms  8.304 ms  8.707 ms
+ 4  198.51.100.199 <MPLS:L=900003,E=0,S=0,T=1/L=100000,E=0,S=1,T=3>  8.668 ms  10.127 ms  11.077 ms
+ 5  198.51.100.203 <MPLS:L=900003,E=0,S=0,T=1/L=100000,E=0,S=1,T=4>  9.558 ms  10.147 ms  10.874 ms
+ 6  198.51.100.209 <MPLS:L=100000,E=0,S=1,T=1>  11.084 ms  11.085 ms  11.604 ms
+ 7  198.51.100.15  11.658 ms  6.935 ms  6.730 ms
+```
+
 ## Conclusion
 
-Traces work good to see what hops we took.  They do not reflect accurate RTT, and they will break if we enable uRPF on the PE facing CE interfaces.
+Traces work fine to see what hops we took, by far the most important consideration.  They do not reflect accurate RTT, and they will break if we enable uRPF on the PE facing CE interfaces.
