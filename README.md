@@ -21,11 +21,11 @@ The network is laid out as follows:
 
 Summary:
 
-* ISIS is used with Segment Routing extensions to signal MPLS LSPs.  
-* IBGP is configured in a full mesh between all the PEs, using VPNv4 SAFI.  
-* Customer VRFs "BLUE" and "RED" are configured on the PEs and exported in VPNv4.
-* Link addressing between PE<->CE is also exported into BGP for each VRF.
-* CEs and PEs exchange routes using unicast EBGP, each CE announces one loopback address.
+* ISIS is used with Segment Routing extensions to signal MPLS LSPs
+* IBGP is configured in a full mesh between all the PEs, using VPNv4 SAFI
+* Customer VRFs "BLUE" and "RED" are configured on the PEs and exported in VPNv4
+* Link addressing between PE<->CE is also exported into BGP for each VRF
+* CEs and PEs exchange routes using unicast EBGP, each CE announces one loopback address
 
 ## Trace
 
@@ -94,3 +94,5 @@ traceroute to 198.51.100.15 (198.51.100.15), 30 hops max, 60 byte packets
 ## Conclusion
 
 Traces work fine to see what hops we took, the main reason we want them.  They do not reflect accurate RTT, and they will break if we enable uRPF on the PE facing CE interfaces.
+
+Though not tested, if we disabled ICMP tunneling we would not see the intermediate hops at all.  We could also disable decrementing the TTL of the IP packets themselves, in which case the trace would only show the ingress and egress PEs.
