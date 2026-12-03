@@ -53,7 +53,7 @@ traceroute to 198.51.100.25 (198.51.100.25), 30 hops max, 60 byte packets
  7  198.51.100.25  10.347 ms  5.884 ms  6.097 ms
 ```
 
-Even if we try to route these loopback addresses to the PE we still cannot reach them:
+Even if we try to route these addresses to the PE we still cannot reach them:
 ```
 root@ce1:~# ip route add 198.51.100.193/32 via 198.51.100.20     # (P1 IP on link to PE1)
 
