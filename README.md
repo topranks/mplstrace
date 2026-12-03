@@ -93,4 +93,4 @@ traceroute to 198.51.100.15 (198.51.100.15), 30 hops max, 60 byte packets
 
 ## Conclusion
 
-Traces work fine to see what hops we took, by far the most important consideration.  They do not reflect accurate RTT, and they will break if we enable uRPF on the PE facing CE interfaces.
+Traces work fine to see what hops we took, the main reason we want them.  They do not reflect accurate RTT, and they will break if we enable uRPF on the PE facing CE interfaces.
