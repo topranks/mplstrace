@@ -60,7 +60,7 @@ root@ce1:~# ip route add 198.51.100.193/32 via 198.51.100.20     # (P1 IP on lin
 root@ce1:~# ip route get fibmatch 198.51.100.193
 198.51.100.193 via 198.51.100.20 dev eth1 
 
-root@ce1:~# ping -c 2 198.51.100.193
+root@ce1:~# ping 198.51.100.193
 PING 198.51.100.193 (198.51.100.193) 56(84) bytes of data.
 From 198.51.100.20 icmp_seq=1 Destination Net Unreachable
 From 198.51.100.20 icmp_seq=2 Destination Net Unreachable
