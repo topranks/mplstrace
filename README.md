@@ -95,4 +95,4 @@ traceroute to 198.51.100.15 (198.51.100.15), 30 hops max, 60 byte packets
 
 Traces work fine to see what hops we took, the main reason we want them.  They do not reflect accurate RTT, and they will break if we enable uRPF on the PE facing CE interfaces.
 
-Though not tested, if we disabled ICMP tunneling we would not see the intermediate hops at all.  We could also disable decrementing the TTL of the IP packets themselves, in which case the trace would only show the ingress and egress PEs.
+Though not tested, if we disabled ICMP tunneling we would not see any information returned in the trace for the intermediate hops, as the Ps have no route back to the source.  We could also disable decrementing the TTL of the IP packets themselves, in which case the trace would only show the ingress and egress PEs.
