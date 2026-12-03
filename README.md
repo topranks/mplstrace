@@ -19,7 +19,13 @@ The network is laid out as follows:
 
 [![mplstrace lab topology](diagram/mpls_trace_lab.png)](diagram/mpls_trace_lab.pdf?raw=true)
 
-ISIS is used with Segment Routing extensions to signal MPLS LSPs.  IBGP is configured in a full mesh between all the PEs, using VPNv4 SAFI.  Customer VRFs "BLUE" and "RED" are configured on the PEs and exported in this address fam.  Link addressing between PE<->CE is also exported into BGP for each VRF.  CEs and PEs exchange routes using unicast EBGP, each CE announces one loopback address.
+Summary:
+
+* ISIS is used with Segment Routing extensions to signal MPLS LSPs.  
+* IBGP is configured in a full mesh between all the PEs, using VPNv4 SAFI.  
+* Customer VRFs "BLUE" and "RED" are configured on the PEs and exported in VPNv4.
+* Link addressing between PE<->CE is also exported into BGP for each VRF.
+* CEs and PEs exchange routes using unicast EBGP, each CE announces one loopback address.
 
 ## Trace
 
