@@ -1,6 +1,8 @@
 # mplstrace
 
-Simple lab to demonstrate how traceroute works in an L3VPN across an MPLS core.
+Simple containerlab topology to demonstrate how traceroute works in an L3VPN across an MPLS core.
+
+Arista cEOS devies are used for core PE and P routers, and generic Linux containers based on Debain running FRR are used for CEs.
 
 The key elements at play here are:
 
