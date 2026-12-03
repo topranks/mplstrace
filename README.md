@@ -32,7 +32,7 @@ root@ce1:~# ip route show proto bgp
 203.0.113.23 nhid 17 via 198.51.100.20 dev eth1 metric 20 
 ```
 
-But we see the P router loopbacks in a trace:
+But we see the P router link IPs in a trace:
 ```
 root@ce1:~# traceroute -e -I -n -w 1 198.51.100.25 
 traceroute to 198.51.100.25 (198.51.100.25), 30 hops max, 60 byte packets
@@ -45,9 +45,9 @@ traceroute to 198.51.100.25 (198.51.100.25), 30 hops max, 60 byte packets
  7  198.51.100.25  10.236 ms  5.963 ms  5.190 ms
 ```
 
-Even if we try to route these loopback addresses to the PE we still cannot reach them.  PE1 sends ICMP unreachables back as there is no route to them in the VRF:
+Even if we try to route these loopback addresses to the PE we still cannot reach them:
 ```
-root@ce1:~# ip route add 198.51.100.193/32 via 198.51.100.20 
+root@ce1:~# ip route add 198.51.100.193/32 via 198.51.100.20     # (P1 IP on link to PE1)
 
 root@ce1:~# ip route get fibmatch 198.51.100.193
 198.51.100.193 via 198.51.100.20 dev eth1 
@@ -58,4 +58,8 @@ From 198.51.100.20 icmp_seq=1 Destination Net Unreachable
 From 198.51.100.20 icmp_seq=2 Destination Net Unreachable
 ```
 
-So traces work good to see what hops we took.  They do not reflect accurate RTT, and they will break if we enable uRPF on the PE facing CE interfaces.
+198.51.100.192/31 is actually configured on PE1, but it is in the global table not the VRF.  So when PE1 gets these pings on a VRF-bound interface it has no route to the destination, and returns unreachables.
+
+## Conclusion
+
+Traces work good to see what hops we took.  They do not reflect accurate RTT, and they will break if we enable uRPF on the PE facing CE interfaces.
