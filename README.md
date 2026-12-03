@@ -6,7 +6,9 @@ The key elements at play here are:
 
 * Underlay loopback is used to source ICMP packets on P routers
   * Even though these IPs are not part of the BLUE or RED VRF
-* ICMP Tunneling is used by P routers to forward TTL exceeded messages over the LSP they arrived on, and the egress PE transmits these back to the source
+* ICMP Tunneling is used by P routers to forward TTL exceeded messages 
+  * In other words they are forwarded over the LSP they arrived on to the egress PE
+  * The egress PE then forwards them back along the same path to the source
   * This is what leads to confusing RTT measurements on intermediate nodes across MPLS networks
 
 ## Topology
