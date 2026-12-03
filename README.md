@@ -23,7 +23,7 @@ ISIS is used with Segment Routing extensions to signal MPLS LSPs.  IBGP is confi
 
 ## Trace
 
-On "BLUE CE1" we only learn these routes from PE1 in BGP:
+On "BLUE CE1" we learn all the VRF routes from PE1 over EBGP, specifically the link addressing and loopbacks of all the remote CEs:
 ```
 root@ce1:~# ip route show proto bgp 
 198.51.100.22/31 nhid 17 via 198.51.100.20 dev eth1 metric 20 
