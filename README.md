@@ -6,7 +6,7 @@ Arista cEOS devies are used for core PE and P routers, and generic Linux contain
 
 The key elements at play here are:
 
-* Underlay loopback is used to source ICMP packets on P routers
+* Underlay link addressing is used to source ICMP packets on P routers
   * Even though these IPs are not part of the BLUE or RED VRF
 * `mpls icmp ttl-exceeded tunneling` is enabled on P routers to forward TTL exceeded messages
   * i.e. they get forwarded by the P over the LSP they arrived on, all the way to the egress PE
