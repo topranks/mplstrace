@@ -1,0 +1,90 @@
+name: mpls-trace
+mgmt:
+  network: mpls-trace
+  bridge: clab
+  external-access: false
+topology:
+  kinds:
+    arista_ceos:
+      image: ceos:latest
+      startup-config: startup_configs/__clabNodeName__.cfg
+      env:
+        CLAB_MGMT_VRF: MGMT
+    linux:
+      image: debian:clab
+      binds:
+        - startup_configs/__clabNodeName__/frr:/etc/frr
+  nodes:
+    pe1:
+      kind: arista_ceos
+    pe2:
+      kind: arista_ceos
+    pe3:
+      kind: arista_ceos
+    p1:
+      kind: arista_ceos
+    p2:
+      kind: arista_ceos
+    p3:
+      kind: arista_ceos
+    p4:
+      kind: arista_ceos
+    p5:
+      kind: arista_ceos
+    p6:
+      kind: arista_ceos
+    red-ce1:
+      kind: linux
+      exec:
+        - ip addr add 198.51.100.11/31 dev eth1
+        - ip addr add 203.0.113.11/32 dev lo
+        - /etc/init.d/frr start
+    blue-ce1:
+      kind: linux
+      exec:
+        - ip addr add 198.51.100.21/31 dev eth1
+        - ip addr add 203.0.113.21/32 dev lo
+        - /etc/init.d/frr start
+    red-ce2:
+      kind: linux
+      exec:
+        - ip addr add 198.51.100.13/31 dev eth1
+        - ip addr add 203.0.113.12/32 dev lo
+        - /etc/init.d/frr start
+    blue-ce2:
+      kind: linux
+      exec:
+        - ip addr add 198.51.100.23/31 dev eth1
+        - ip addr add 203.0.113.22/32 dev lo
+        - /etc/init.d/frr start
+    red-ce3:
+      kind: linux
+      exec:
+        - ip addr add 198.51.100.15/31 dev eth1
+        - ip addr add 203.0.113.13/32 dev lo
+        - /etc/init.d/frr start
+    blue-ce3:
+      kind: linux
+      exec:
+        - ip addr add 198.51.100.25/31 dev eth1
+        - ip addr add 203.0.113.23/32 dev lo
+        - /etc/init.d/frr start
+
+  links:
+    # PE - CE
+    - endpoints: ["pe1:eth1", "red-ce1:eth1"]
+    - endpoints: ["pe1:eth2", "blue-ce1:eth1"]
+    - endpoints: ["pe2:eth1", "red-ce2:eth1"]
+    - endpoints: ["pe2:eth2", "blue-ce2:eth1"]
+    - endpoints: ["pe3:eth1", "red-ce3:eth1"]
+    - endpoints: ["pe3:eth2", "blue-ce3:eth1"]
+    # Core
+    - endpoints: ["pe1:eth3", "p1:eth1"]
+    - endpoints: ["p1:eth2", "p2:eth1"]
+    - endpoints: ["p1:eth3", "p3:eth1"]
+    - endpoints: ["p2:eth2", "p4:eth1"]
+    - endpoints: ["p3:eth2", "p5:eth1"]
+    - endpoints: ["p4:eth2", "p6:eth1"]
+    - endpoints: ["p5:eth2", "p6:eth2"]
+    - endpoints: ["p4:eth3", "pe2:eth3"]
+    - endpoints: ["p6:eth3", "pe3:eth3"]
